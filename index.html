@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Параметрическое ЛП · Глава 8</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><div class="logo"><svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"><path d="M5 4Q10 3 12 10L17 22Q18 25 22 23M12 11L5 24"/></svg></div>Параметрическое ЛП <span class="chapter">Глава 8</span></div>
+<nav><button class="on" id="calc" data-icon="calc">Калькулятор</button><button id="info" data-icon="book">Теория</button></nav>
+<button id="print" class="small light" data-icon="print" aria-label="Печать">Печать</button>
+</div></header>
+<main class="wrap">
+<section id="app">
+<div class="title"><h1>Параметр в правой части ограничений</h1>
+<div class="choice"><div class="pick"><select id="task" aria-label="Выберите задачу"></select></div>
+<button id="prev" class="sq light" aria-label="Предыдущая задача" data-icon="left"></button><button id="next" class="sq light" aria-label="Следующая задача" data-icon="right"></button></div></div>
+<h2 hidden id="printname"></h2>
+<div class="cards">
+<form class="panel pad" id="form" autocomplete="off">
+<div class="head"><h2 data-icon="grid">Исходные данные</h2><button class="minor" type="button" id="reset" data-icon="reset">Сбросить</button></div>
+<div class="matrix" id="matrix"><span class="label" style="grid-column:1/6">Матрица A</span><div class="sep"></div><span class="label b">B′</span><span class="label b">B″</span></div>
+<div class="label" style="margin-top:17px">Коэффициенты целевой функции C</div>
+<div id="coeff" class="crow"></div>
+<div id="preview"></div><div id="rhsNow" hidden><span>Правая часть при выбранном λ</span><div id="rhsValue"></div></div>
+<div class="error" id="error" role="alert" hidden></div>
+<div class="actions"><button type="submit" class="main" data-icon="calc">Рассчитать</button><button type="button" class="light small" id="clear" data-icon="trash">Очистить</button></div>
+</form>
+<section class="panel pad result" id="res">
+<div class="head"><h2 data-icon="chart">Результат</h2><span class="status" id="status">Оптимум найден</span></div>
+<div id="pending" hidden></div>
+<div id="live" style="display:flex;flex:1;flex-direction:column">
+<div class="stat" aria-live="polite">
+<div><div class="desc">Максимум F*(λ)</div><div id="fval"></div></div>
+<div><div class="desc">Оптимальный план X*(λ)</div><div id="xval"></div></div>
+</div>
+<div id="printlambda" hidden></div><div class="graphbox"><svg id="graph" role="img" aria-label="График максимума целевой функции в зависимости от λ"></svg></div>
+<div class="range"><label for="lam">Параметр λ</label><input id="slider" aria-describedby="hint" type="range" min="0" max="1000" aria-label="Изменить параметр λ"><input id="lam" type="text" maxlength="120" spellcheck="false" value="0" aria-label="Значение λ"></div>
+<div class="error" role="alert" hidden id="lamError"></div><div id="int"></div>
+<p class="hint" id="hint">Ползунок меняет λ в правых частях ограничений. Высота синей точки показывает максимум F при этом λ.</p>
+</div></section>
+</div>
+<details class="panel guide" id="guide">
+<summary><span class="num">λ</span>Как связаны λ, X* и F*?<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary>
+<div class="body">
+<p>Каждому значению λ соответствует своя задача. Двигайте ползунок, чтобы сравнить решения. Точное значение λ можно ввести в поле справа, в том числе за пределами графика.</p>
+<div id="example"></div>
+<p>Белые кружки отмечают границы интервалов. При переходе через внутреннюю границу меняется оптимальный базис. В пределах интервала базис сохраняется, а значения переменных могут меняться.</p>
+</div></details>
+<section class="panel" id="detail">
+<div class="bar"><div class="switch"><button id="showSteps" class="on" data-icon="steps">Пошаговое решение</button><button id="showAnswer" data-icon="list">Итоговый ответ</button></div><button id="all" class="minor" data-icon="down">Развернуть всё</button></div>
+<div id="steps"></div><div class="answer" id="answer" hidden></div>
+</section>
+</section>
+<section id="theory" hidden>
+<div class="title"><h1>Параметр в свободных членах системы ограничений</h1></div>
+<article class="panel">
+<section><div class="ref">Глава 8 · с. 100</div>
+<h2>Постановка задачи</h2>
+<p>Для каждого <math><mi>λ</mi><mo>∈</mo><mi>ℝ</mi></math> требуется решить задачу линейного программирования</p>
+<div class="formula"><math display="block"><mi>l</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>c</mi><mi>j</mi></msub><msub><mi>x</mi><mi>j</mi></msub><mo>→</mo><mo>max</mo><mo>,</mo></math><span>(8.1)</span></div>
+<div class="formula split"><math display="block"><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><msub><mi>b</mi><mi>i</mi></msub><mrow><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mi>b</mi><mi>i</mi><mo>′</mo></msubsup><mo>+</mo><mi>λ</mi><msubsup><mi>b</mi><mi>i</mi><mo>″</mo></msubsup><mo>,</mo></math><math display="block" class="qual"><mi>i</mi><mo>=</mo><mrow class="over"><mrow><mn>1</mn><mo>,</mo><mi>m</mi></mrow></mrow><mo>,</mo></math><span>(8.2)</span></div>
+<div class="formula split"><math display="block"><msub><mi>x</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo></math><math display="block" class="qual"><mi>j</mi><mo>=</mo><mrow class="over"><mrow><mn>1</mn><mo>,</mo><mi>n</mi></mrow></mrow><mo>.</mo></math><span>(8.3)</span></div>
+<p>Параметр входит в правые части ограничений-равенств. Решить задачу значит разбить всю вещественную прямую на конечное число промежутков. Для каждого промежутка указывают оптимальное решение <math><msup><mi>x</mi><mo>*</mo></msup><mrow><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math> или устанавливают, что на всём этом промежутке задача не имеет решения.</p>
+<div class="note"><b>Обозначения.</b> В пособии целевая функция обозначена <math><mi>l</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>, в тетради и калькуляторе — <math><mi>F</mi><mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>. Максимум при выбранном λ обозначается <math><msup><mi>l</mi><mo>*</mo></msup><mrow><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math> или <math><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo></mrow></math>.</div>
+</section>
+<section><div class="ref">С. 100–101 · Формула 8.4</div>
+<h2>Интервал оптимальности</h2>
+<p>Пусть при <math><mi>λ</mi><mo>=</mo><mi>σ</mi></math> найдено оптимальное решение. Его компоненты линейно зависят от параметра, и система неравенств совместна.</p>
+<div class="formula split"><math display="block"><msubsup><mi>x</mi><mi>i</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>σ</mi><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo></math><math display="block" class="qual"><mi>i</mi><mo>=</mo><mrow class="over"><mrow><mn>1</mn><mo>,</mo><mi>n</mi></mrow></mrow><mo>.</mo></math><span>(8.4)</span></div>
+<p>Для того же базиса решаем неравенства <math><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></math>. Если <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math>, значение этой компоненты от λ не зависит. При <math><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></math> получаем <math><mi>λ</mi><mo>≥</mo><mo>−</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></mfrac></math>, а при <math><msub><mi>p</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0</mn></math> получаем <math><mi>λ</mi><mo>≤</mo><mo>−</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></mfrac></math>.</p>
+<div class="boundgrid"><div><h3>Нижняя граница</h3><div class="formula"><math display="block"><mi class="under">λ</mi><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><munder><mo>max</mo><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></munder><mo>(</mo><mo>−</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></mfrac><mo>)</mo><mo>,</mo></mtd><mtd></mtd></mtr><mtr><mtd><mo>−</mo><mi>∞</mi><mo>,</mo></mtd><mtd><mtext>если все </mtext><msub><mi>p</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn></mtd></mtr></mtable></math></div></div><div><h3>Верхняя граница</h3><div class="formula"><math display="block"><mover accent="true"><mi>λ</mi><mo>¯</mo></mover><mo>=</mo><mo>{</mo><mtable columnalign="left left"><mtr><mtd><munder><mo>min</mo><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>&lt;</mo><mn>0</mn></mrow></munder><mo>(</mo><mo>−</mo><mfrac><msub><mi>q</mi><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub></mfrac><mo>)</mo><mo>,</mo></mtd><mtd></mtd></mtr><mtr><mtd><mo>+</mo><mi>∞</mi><mo>,</mo></mtd><mtd><mtext>если все </mtext><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></mtd></mtr></mtable></math></div></div></div>
+<p>Найденное опорное решение оптимально при</p>
+<div class="formula"><math display="block"><mi class="under">λ</mi><mo>≤</mo><mi>λ</mi><mo>≤</mo><mover accent="true"><mi>λ</mi><mo>¯</mo></mover><mo>.</mo></math></div>
+<p>Если все <math><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></math>, решение оптимально на всей прямой. Если все <math><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></math>, оно остаётся оптимальным при <math><mi>λ</mi><mo>≥</mo><mi>σ</mi></math>. Если все <math><msub><mi>p</mi><mi>i</mi></msub><mo>≤</mo><mn>0</mn></math>, оно остаётся оптимальным при <math><mi>λ</mi><mo>≤</mo><mi>σ</mi></math>.</p>
+</section>
+<section><div class="ref">С. 101–102 · Теорема 8.1</div>
+<h2>Переход к новому базису</h2>
+<p>При изменении λ оценки векторов не меняются. Для оптимального базиса сохраняется условие</p>
+<div class="formula split"><math display="block"><msub><mi>Δ</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>c</mi><msub><mi>i</mi><mi>k</mi></msub></msub><msub><mi>x</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn><mo>,</mo></math><math display="block" class="qual"><mi>j</mi><mo>=</mo><mrow class="over"><mrow><mn>1</mn><mo>,</mo><mi>n</mi></mrow></mrow><mo>.</mo></math></div>
+<p>Пусть верхняя граница конечна. При увеличении λ за этой границей первой становится отрицательной компонента <math><msubsup><mi>x</mi><mi>l</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>q</mi><mi>l</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>p</mi><mi>l</mi></msub></math>. Тогда <math><mover accent="true"><mi>λ</mi><mo>¯</mo></mover><mo>=</mo><mo>−</mo><mfrac><msub><mi>q</mi><mi>l</mi></msub><msub><mi>p</mi><mi>l</mi></msub></mfrac></math>.</p>
+<p><b>Теорема 8.1.</b> Из базиса исключают соответствующий вектор <math><msub><mi>A</mi><mi>l</mi></msub></math>. В базис вводят вектор <math><msub><mi>A</mi><mi>k</mi></msub></math>, выбранный по правилу двойственного симплекс-метода.</p>
+<div class="formula split"><math display="block"><mo>|</mo><mfrac><msub><mi>Δ</mi><mi>k</mi></msub><msub><mi>x</mi><mrow><mi>l</mi><mi>k</mi></mrow></msub></mfrac><mo>|</mo><mo>=</mo><munder><mo>min</mo><mi>j</mi></munder><mo>|</mo><mfrac><msub><mi>Δ</mi><mi>j</mi></msub><msub><mi>x</mi><mrow><mi>l</mi><mi>j</mi></mrow></msub></mfrac><mo>|</mo><mo>,</mo></math><math display="block" class="qual"><msub><mi>x</mi><mrow><mi>l</mi><mi>j</mi></mrow></msub><mo>&lt;</mo><mn>0</mn><mo>,</mo></math><math display="block" class="qual"><mi>j</mi><mo>=</mo><mrow class="over"><mrow><mn>1</mn><mo>,</mo><mi>n</mi></mrow></mrow><mo>.</mo></math></div>
+<p>Новый базис даёт оптимальное решение хотя бы для одного значения λ. Нижняя граница нового интервала совпадает с верхней границей предыдущего. Если в выбранной строке все <math><msub><mi>x</mi><mrow><mi>l</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn></math>, то при <math><mi>λ</mi><mo>&gt;</mo><mover accent="true"><mi>λ</mi><mo>¯</mo></mover></math> решений нет.</p>
+</section>
+<section><div class="ref">С. 102 · Алгоритм</div>
+<h2>Порядок решения</h2>
+<ol><li>Симплекс-методом находим базис, для которого система <math><msub><mi>q</mi><mi>i</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>p</mi><mi>i</mi></msub><mo>≥</mo><mn>0</mn></math> совместна и все оценки <math><msub><mi>Δ</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></math>.</li><li>Определяем нижнюю и верхнюю границы интервала оптимальности.</li><li>Исследуем задачу при <math><mi>λ</mi><mo>&gt;</mo><mover accent="true"><mi>λ</mi><mo>¯</mo></mover></math> и при <math><mi>λ</mi><mo>&lt;</mo><mi class="under">λ</mi></math>. Переходим от одного интервала к другому, пока не рассмотрим всю вещественную прямую.</li></ol>
+<button class="small light" id="back" data-icon="left">К калькулятору</button>
+</section></article>
+</section>
+<footer>Г. В. Калайдина, С.М. Силинская, А.В. Коваленко, В.Н. Кармазин · Математические методы и модели исследования операций · КубГУ, 2022 · с. 100–113</footer>
+</main>
+<script src="./script.js" defer></script>
+</body></html>
